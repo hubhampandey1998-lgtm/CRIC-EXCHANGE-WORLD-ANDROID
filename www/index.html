@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080808"><title>CRIC EXCHANGE WORLD</title>
+<style>
+:root{--gold:#e5bd62;--bg:#080808;--panel:#151515;--muted:#aaa}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#fff;font:15px Arial,sans-serif}
+header{padding:18px;background:#111;border-bottom:1px solid #5d4820;color:var(--gold);font-weight:bold;font-size:20px}
+main{max-width:900px;margin:auto;padding:16px}.card{background:var(--panel);border:1px solid #333;border-radius:14px;padding:16px;margin:12px 0}
+input,button,textarea{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:1px solid #555;background:#090909;color:#fff}
+button{background:var(--gold);color:#111;font-weight:bold;border:0;cursor:pointer}
+nav{display:flex;gap:6px;flex-wrap:wrap}nav button{width:auto;flex:1;min-width:90px}
+small,.muted{color:var(--muted)}.hidden{display:none}.row{display:flex;gap:8px}.row>*{flex:1}
+h2{color:var(--gold);font-size:19px}#message{color:var(--gold);white-space:pre-wrap}
+</style>
+</head>
+<body>
+<header>🏏 CRIC EXCHANGE WORLD</header>
+<main>
+<div id="auth" class="card">
+<h2>Welcome</h2><input id="email" type="email" placeholder="Email"><input id="password" type="password" placeholder="Password">
+<div class="row"><button id="signup">Create account</button><button id="login">Login</button></div>
+<button id="reset">Reset password</button>
+</div>
+<div id="app" class="hidden">
+<div class="card"><div id="welcome"></div><div>Virtual coins: <b id="coins">0</b></div><button id="logout">Logout</button></div>
+<nav><button data-page="home">Home</button><button data-page="matches">Matches</button><button data-page="news">News</button><button data-page="leaderboard">Leaderboard</button><button data-page="profile">Profile</button><button id="adminTab" class="hidden">Admin</button></nav>
+<section id="home" class="card"><h2>Home</h2><p>Welcome to CRIC EXCHANGE WORLD.</p><p class="muted">Virtual coins only. No real-money betting or cash withdrawals.</p><div id="notice"></div></section>
+<section id="matches" class="card hidden"><h2>Matches</h2><div id="matchList">Loading matches…</div></section>
+<section id="news" class="card hidden"><h2>News</h2><div id="newsList">No news published yet.</div></section>
+<section id="leaderboard" class="card hidden"><h2>Leaderboard</h2><div id="leaders"></div></section>
+<section id="profile" class="card hidden"><h2>Profile</h2><input id="displayName" placeholder="Display name"><button id="saveProfile">Save profile</button></section>
+<section id="admin" class="card hidden"><h2>Admin</h2><p class="muted">Admin access is controlled by Firestore Rules, not just this screen.</p>
+<h3>Publish notice</h3><textarea id="noticeText" placeholder="Notice"></textarea><button id="publishNotice">Publish notice</button>
+<h3>Add match</h3><input id="matchTitle" placeholder="Match title"><input id="matchDate" type="datetime-local"><button id="publishMatch">Publish match</button>
+<h3>Publish news</h3><input id="newsTitle" placeholder="News title"><textarea id="newsBody" placeholder="News content"></textarea><button id="publishNews">Publish news</button>
+</section>
+</div>
+<p id="message"></p>
+</main>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendPasswordResetEmail,signOut,updateProfile} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,setDoc,getDoc,updateDoc,collection,addDoc,getDocs,query,orderBy,limit,serverTimestamp,runTransaction} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getMessaging,getToken,isSupported} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js";
+
+const firebaseConfig={
+ apiKey:"AIzaSyANaKcjVORhhKjloeH3T3tpbkQQC_3sMho",
+ authDomain:"cric-exchange-9e455.firebaseapp.com",
+ projectId:"cric-exchange-9e455",
+ storageBucket:"cric-exchange-9e455.firebasestorage.app",
+ messagingSenderId:"978172022782",
+ appId:"1:978172022782:web:0cbc28d95d0f2642713aaf"
+};
+const ADMIN_EMAIL="hubhampandey.1998@gmail.com";
+const VAPID_PUBLIC_KEY="BPeMx2c3ASNSk_-8Q0pvLhQnnH0xMyAbNFnttRezaxc1wiWF0UMYusxpSFPeANtDLEL59jPKHM3HLx-4aUWgWrc";
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+const $=id=>document.getElementById(id),say=t=>$("message").textContent=t;
+let currentUser=null,userData=null;
+const isAdmin=()=>!!currentUser&&currentUser.email===ADMIN_EMAIL;
+async function ensureUser(u){
+ const r=doc(db,"users",u.uid),s=await getDoc(r);
+ if(!s.exists()) await setDoc(r,{name:u.displayName||u.email.split("@")[0],coins:100,createdAt:serverTimestamp()});
+ return (await getDoc(r)).data();
+}
+function showPage(p){document.querySelectorAll("main section").forEach(x=>x.classList.add("hidden"));$(p).classList.remove("hidden");}
+document.querySelectorAll("nav [data-page]").forEach(b=>b.onclick=()=>showPage(b.dataset.page));
+$("signup").onclick=async()=>{try{await createUserWithEmailAndPassword(auth,$("email").value,$("password").value);say("Account created.");}catch(e){say(e.message)}};
+$("login").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value,$("password").value);say("Logged in.");}catch(e){say(e.message)}};
+$("reset").onclick=async()=>{try{await sendPasswordResetEmail(auth,$("email").value);say("Password reset email sent.");}catch(e){say(e.message)}};
+$("logout").onclick=()=>signOut(auth);
+onAuthStateChanged(auth,async u=>{
+ currentUser=u;
+ $("auth").classList.toggle("hidden",!!u);$("app").classList.toggle("hidden",!u);
+ if(!u)return;
+ try{
+  userData=await ensureUser(u);$("welcome").textContent="Welcome, "+(userData.name||"Champion");
+  $("coins").textContent=Number(userData.coins)||0;$("displayName").value=userData.name||"";
+  $("adminTab").classList.toggle("hidden",!isAdmin());
+  $("adminTab").onclick=()=>showPage("admin");
+  await Promise.all([loadMatches(),loadNews(),loadNotice(),loadLeaders()]);
+ }catch(e){say("Load error: "+e.message)}
+});
+async function loadMatches(){
+ const s=await getDocs(query(collection(db,"matches"),limit(50)));$("matchList").replaceChildren();
+ if(s.empty){$("matchList").textContent="No matches published yet.";return}
+ s.forEach(d=>{const x=d.data(),el=document.createElement("div");el.className="card";el.textContent=(x.title||"Match")+(x.matchDate?" — "+x.matchDate:"");$("matchList").append(el)});
+}
+async function loadNews(){
+ const s=await getDocs(query(collection(db,"news"),limit(30)));$("newsList").replaceChildren();
+ if(s.empty){$("newsList").textContent="No news published yet.";return}
+ s.forEach(d=>{const x=d.data(),el=document.createElement("div"),h=document.createElement("h3"),p=document.createElement("p");h.textContent=x.title||"News";p.textContent=x.body||"";el.className="card";el.append(h,p);$("newsList").append(el)});
+}
+async function loadNotice(){const s=await getDoc(doc(db,"settings","notice"));$("notice").textContent=s.exists()?s.data().text:"No latest notice."}
+async function loadLeaders(){
+ const s=await getDocs(query(collection(db,"users"),limit(20)));let arr=[];s.forEach(d=>arr.push({name:d.data().name||"Player",coins:Number(d.data().coins)||0}));arr.sort((a,b)=>b.coins-a.coins);
+ $("leaders").textContent=arr.map((x,i)=>`${i+1}. ${x.name} — ${x.coins} coins`).join("\n")||"No players yet.";
+}
+$("saveProfile").onclick=async()=>{try{const name=$("displayName").value.trim();if(!name)throw Error("Enter a name.");await updateDoc(doc(db,"users",currentUser.uid),{name});say("Profile saved.");}catch(e){say(e.message)}};
+$("publishNotice").onclick=async()=>{try{if(!isAdmin())throw Error("Admin only.");await setDoc(doc(db,"settings","notice"),{text:$("noticeText").value.trim(),updatedAt:serverTimestamp()});await loadNotice();say("Notice published.");}catch(e){say(e.message)}};
+$("publishMatch").onclick=async()=>{try{if(!isAdmin())throw Error("Admin only.");const title=$("matchTitle").value.trim();if(!title)throw Error("Enter match title.");await addDoc(collection(db,"matches"),{title,matchDate:$("matchDate").value,createdAt:serverTimestamp()});await loadMatches();say("Match published.");}catch(e){say(e.message)}};
+$("publishNews").onclick=async()=>{try{if(!isAdmin())throw Error("Admin only.");const title=$("newsTitle").value.trim(),body=$("newsBody").value.trim();if(!title||!body)throw Error("Enter title and content.");await addDoc(collection(db,"news"),{title,body,createdAt:serverTimestamp()});await loadNews();say("News published.");}catch(e){say(e.message)}};
+// Push permission/token registration is optional; server-side sending is in functions/index.js.
+async function enablePush(){
+ if(!("Notification"in window)||!(await isSupported()))throw Error("Push notifications are not supported in this browser.");
+ const permission=await Notification.requestPermission();if(permission!=="granted")throw Error("Notification permission not granted.");
+ const registration=await navigator.serviceWorker.register("/firebase-messaging-sw.js");
+ const messaging=getMessaging(app),token=await getToken(messaging,{vapidKey:VAPID_PUBLIC_KEY,serviceWorkerRegistration:registration});
+ if(!token)throw Error("Could not get FCM token.");
+ await setDoc(doc(db,"users",currentUser.uid,"private","fcm"),{token,updatedAt:serverTimestamp()});say("Notifications enabled on this device.");
+}
+if("serviceWorker"in navigator){navigator.serviceWorker.register("/firebase-messaging-sw.js").catch(()=>{});}
+</script>
+</body></html>
