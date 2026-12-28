@@ -1,0 +1,16 @@
+{
+  "appId": "com.cricexchange.world",
+  "appName": "CRIC EXCHANGE WORLD",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1600,
+      "backgroundColor": "#080808",
+      "showSpinner": false
+    }
+  }
+}

@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080808">
+<meta name="description" content="CRIC EXCHANGE WORLD - Royal Cricket Experience">
+<title>CRIC EXCHANGE WORLD</title>
+<style>
+:root{--gold:#e5bd62;--gold2:#a87924;--bg:#080808;--panel:#151515;--line:#44351d;--muted:#a5a5a5;--red:#e45b5b;--green:#55c58b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:#fff;font-family:Arial,sans-serif;min-height:100vh}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+header{position:sticky;top:0;z-index:20;background:#0c0c0c;border-bottom:1px solid #55401d;padding:13px 16px;display:flex;align-items:center;justify-content:space-between}
+.brand{font-weight:900;color:var(--gold);font-size:18px;letter-spacing:.4px}
+.brand small{display:block;font-size:9px;letter-spacing:3px;margin-top:3px;color:#c9a65b}
+.header-right{display:flex;align-items:center;gap:10px}
+.container{width:min(100% - 24px,720px);margin:0 auto;padding:16px 0 100px}
+.hero{padding:22px 18px;border-radius:17px;background:linear-gradient(130deg,#38250b,#090909 72%);border:1px solid #80602b;margin-bottom:15px}
+.hero h1{font-size:26px;color:var(--gold);margin:10px 0}
+.card{background:linear-gradient(145deg,#1c1c1c,#101010);border:1px solid var(--line);border-radius:15px;padding:16px;margin-bottom:14px}
+h2{font-size:19px;margin-bottom:13px}
+h3{font-size:15px;margin-bottom:9px}
+p{line-height:1.45}
+.gold{color:var(--gold)}.muted{color:var(--muted);font-size:12px}
+.pill{display:inline-block;background:#30230d;color:var(--gold);padding:6px 10px;border-radius:20px;font-size:10px;letter-spacing:.5px}
+.btn{border:0;border-radius:9px;padding:12px 14px;background:linear-gradient(120deg,#f1d58b,#a87924);color:#080808;font-weight:800;width:100%;margin-top:9px}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn2{background:#222;color:var(--gold);border:1px solid #59451f}
+.btn-danger{background:#321919;color:#ffaaaa;border:1px solid #633333}
+input,select,textarea{width:100%;padding:12px;margin:6px 0;border-radius:9px;border:1px solid #454545;background:#101010;color:white;outline:none}
+textarea{min-height:82px;resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{background:#171717;padding:14px;border-radius:12px;border:1px solid #393027}
+.stat strong{display:block;font-size:22px;color:var(--gold);margin:7px 0}
+.coins{font-size:28px;color:var(--gold);font-weight:900}
+.page{display:none;padding-bottom:10px}.page.active{display:block}
+.match,.item{padding:14px;background:#191919;border-radius:12px;border:1px solid #393027;margin:10px 0}
+.match-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.match-actions button{margin:0}
+nav{position:fixed;bottom:0;left:0;right:0;background:#101010;border-top:1px solid #493918;display:flex;justify-content:space-around;padding:8px 2px calc(8px + env(safe-area-inset-bottom));z-index:30}
+nav button{background:none;border:0;color:#aaa;font-size:10px;padding:4px 2px;min-width:0;flex:1}
+nav button.active{color:var(--gold)}nav span{display:block;font-size:18px;margin-bottom:3px}
+#authMessage,#appMessage,#adminMessage{font-size:12px;color:var(--gold);margin-top:10px;min-height:16px;overflow-wrap:anywhere}
+.hidden{display:none!important}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:5px 0 12px}
+.badge-live{color:#ff7777;font-size:11px;font-weight:bold}
+footer{text-align:center;color:#777;font-size:11px;padding:18px}
+.ad-slot{border:1px dashed #66512d;border-radius:10px;padding:18px;text-align:center;color:#999;font-size:11px;margin:12px 0}
+.small-btn{width:auto;padding:8px 11px;font-size:11px;margin:0}
+hr{border:0;border-top:1px solid #333;margin:12px 0}
+@media(min-width:650px){.container{padding-top:22px}.brand{font-size:20px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">👑 CRIC EXCHANGE<small>WORLD • ROYAL EDITION</small></div>
+  <div class="header-right"><span class="gold">🏏</span><button id="headerLogout" class="btn btn2 small-btn hidden">LOGOUT</button></div>
+</header>
+
+<section id="auth" class="container">
+  <div class="hero"><div style="font-size:40px">👑</div><h1>WELCOME CHAMPION</h1><p class="muted">Your Royal Cricket Experience Starts Here</p></div>
+  <div class="card">
+    <h2 id="authTitle">Login Account</h2>
+    <input id="authName" class="hidden" autocomplete="name" placeholder="Full Name">
+    <input id="authEmail" type="email" autocomplete="email" placeholder="Email Address">
+    <input id="authPassword" type="password" autocomplete="current-password" placeholder="Password (minimum 6 characters)">
+    <button class="btn" id="authSubmit">LOGIN</button>
+    <button class="btn btn2" id="authToggle">CREATE NEW ACCOUNT</button>
+    <button class="btn btn2" id="forgotPassword">FORGOT PASSWORD?</button>
+    <p id="authMessage" role="status"></p>
+  </div>
+  <p class="muted" style="text-align:center">By continuing, you agree to use this app for cricket information and entertainment only.</p>
+</section>
+
+<main id="app" class="container hidden">
+  <section id="home" class="page active">
+    <div class="hero">
+      <span class="pill">ROYAL CRICKET CLUB</span>
+      <h1>WELCOME BACK!</h1>
+      <p id="welcome" class="muted">Champion</p>
+      <div style="margin-top:18px"><div class="muted">YOUR VIRTUAL COIN BALANCE</div><div class="coins">🪙 <span id="homeCoins">0</span></div></div>
+    </div>
+    <div class="grid">
+      <div class="stat">🏏<strong id="homeMatchCount">0</strong><span class="muted">Matches</span></div>
+      <div class="stat">🏆<strong id="homePoints">0</strong><span class="muted">Prediction Points</span></div>
+    </div>
+    <div class="card" style="margin-top:14px"><h2>🏏 Cricket Zone</h2><p class="muted">Explore fixtures, match information and predictions.</p><button class="btn" data-go="matches">EXPLORE MATCHES</button></div>
+    <div class="card"><h2>📰 Cricket News</h2><p class="muted">Latest updates published by the app administrator.</p><button class="btn btn2" data-go="news">READ NEWS</button></div>
+    <div class="card"><h2>👑 Royal Membership</h2><p class="muted">View your virtual coins and transaction history.</p><button class="btn" data-go="wallet">OPEN WALLET</button></div>
+    <div class="ad-slot">ADVERTISEMENT SPACE<br><span>Ad integration can be enabled after publisher approval.</span></div>
+    <div id="noticeHome" class="card hidden"><h3>📢 Important Notice</h3><p id="noticeHomeText" class="muted"></p></div>
+  </section>
+
+  <section id="matches" class="page">
+    <div class="section-head"><h2>🏏 Cricket Matches</h2><button class="btn btn2 small-btn" id="refreshMatches">REFRESH</button></div>
+    <p class="muted">Match data is loaded from your Firestore database. Demo fixtures are shown if no matches have been published.</p>
+    <div id="matchList"><p class="muted">Loading matches...</p></div>
+  </section>
+
+  <section id="scores" class="page">
+    <h2>📊 Live Cricket Scores</h2>
+    <div class="card"><span class="badge-live">● LIVE SCORE FEED</span><p class="muted" style="margin-top:10px">A live score provider API has not been configured yet. Add an authorized cricket API endpoint through the admin/deployment setup to display verified live scores here.</p></div>
+    <div id="scoreList"><p class="muted">No live score feed connected.</p></div>
+    <button class="btn btn2" id="refreshScores">REFRESH SCORES</button>
+  </section>
+
+  <section id="news" class="page">
+    <h2>📰 Cricket News</h2>
+    <div id="newsList"><p class="muted">Loading news...</p></div>
+  </section>
+
+  <section id="wallet" class="page">
+    <div class="card"><h2>🪙 My Royal Wallet</h2><div class="coins"><span id="walletCoins">0</span> COINS</div><p class="muted">Virtual entertainment points only. No cash value or withdrawal.</p></div>
+    <h2>Coin Packages</h2>
+    <div class="card"><h3>🥉 Starter Pack</h3><p class="gold">500 Coins • ₹49</p><button class="btn buyBtn">PURCHASE NOT ENABLED</button></div>
+    <div class="card"><h3>🥈 Royal Pack</h3><p class="gold">1,200 Coins • ₹99</p><button class="btn buyBtn">PURCHASE NOT ENABLED</button></div>
+    <div class="card"><h3>🥇 Premium Pack</h3><p class="gold">3,000 Coins • ₹249</p><button class="btn buyBtn">PURCHASE NOT ENABLED</button></div>
+    <div class="card"><h3>👑 Elite Pack</h3><p class="gold">7,000 Coins • ₹499</p><button class="btn buyBtn">PURCHASE NOT ENABLED</button></div>
+    <p class="muted">Packages are display-only examples. No payment is collected and coins cannot be withdrawn, transferred or exchanged for cash.</p>
+    <h2 style="margin-top:18px">Transaction History</h2><div id="transactions" class="card"><p class="muted">No transactions yet.</p></div>
+  </section>
+
+  <section id="leaderboard" class="page">
+    <h2>🏆 Royal Leaderboard</h2>
+    <div class="card"><p class="muted">Top players by prediction points</p><div id="leaderList" style="margin-top:12px">Loading...</div></div>
+  </section>
+
+  <section id="profile" class="page">
+    <div class="card">
+      <h2>👤 My Profile</h2>
+      <p class="muted">Account Information</p>
+      <input id="profileName" placeholder="Your Name">
+      <input id="profileEmail" disabled placeholder="Email Address">
+      <button class="btn" id="saveProfile">SAVE PROFILE</button>
+      <button class="btn btn2" id="enableNotifications">🔔 ENABLE APP NOTIFICATIONS</button>
+      <p id="notificationMessage" class="muted" role="status"></p>
+      <button class="btn btn2" id="profileLogout">LOGOUT</button>
+      <p id="profileMessage" class="gold" style="font-size:12px;margin-top:9px"></p>
+    </div>
+    <div class="card"><h3>⚙️ Account</h3><p class="muted">CRIC EXCHANGE WORLD • Royal Edition</p><p class="muted" style="margin-top:8px">Privacy Policy • Terms • Help & Support</p></div>
+    <button id="openAdmin" class="btn hidden">👑 OPEN OWNER DASHBOARD</button>
+  </section>
+
+  <section id="admin" class="page">
+    <div class="section-head"><h2>👑 Owner Dashboard</h2><span class="pill">OWNER</span></div>
+    <div class="card"><h3>📈 Overview</h3><div class="grid"><div class="stat"><strong id="adminUserCount">—</strong><span class="muted">Users</span></div><div class="stat"><strong id="adminMatchCount">—</strong><span class="muted">Matches</span></div></div><button class="btn btn2" id="adminRefresh">REFRESH DASHBOARD</button></div>
+    <div class="card"><h3>➕ Publish Match</h3><input id="adminTeam1" placeholder="Team 1"><input id="adminTeam2" placeholder="Team 2"><input id="adminMatchType" placeholder="Match type / tournament"><input id="adminMatchDate" type="datetime-local"><select id="adminMatchStatus"><option value="upcoming">Upcoming</option><option value="live">Live</option><option value="completed">Completed</option></select><input id="adminMatchScore" placeholder="Score / result (optional)"><button class="btn" id="adminAddMatch">PUBLISH MATCH</button></div>
+    <div class="card"><h3>📰 Publish News</h3><input id="adminNewsTitle" placeholder="News headline"><textarea id="adminNewsBody" placeholder="News content"></textarea><button class="btn" id="adminAddNews">PUBLISH NEWS</button></div>
+    <div class="card"><h3>📢 Publish Notice</h3><textarea id="adminNotice" placeholder="Write an announcement"></textarea><button class="btn" id="adminAddNotice">PUBLISH NOTICE</button></div>
+    <div class="card"><h3>🪙 Adjust Virtual Coins</h3><p class="muted">Use only for legitimate support corrections. Every adjustment is recorded.</p><input id="adminUserId" placeholder="User UID"><input id="adminCoinDelta" type="number" step="1" placeholder="Coin change (e.g. 100 or -50)"><input id="adminCoinReason" placeholder="Reason"><button class="btn" id="adminAdjustCoins">APPLY ADJUSTMENT</button></div>
+    <div class="card"><h3>👥 User Directory</h3><div id="adminUsers" class="muted">Load dashboard to view users.</div></div>
+    <p id="adminMessage" role="status"></p>
+  </section>
+</main>
+
+<nav id="navigation" class="hidden" aria-label="Main navigation">
+  <button class="active" data-page="home"><span>🏠</span>Home</button>
+  <button data-page="matches"><span>🏏</span>Matches</button>
+  <button data-page="scores"><span>📊</span>Scores</button>
+  <button data-page="news"><span>📰</span>News</button>
+  <button data-page="wallet"><span>🪙</span>Wallet</button>
+  <button data-page="profile"><span>👤</span>Profile</button>
+</nav>
+<footer>CRIC EXCHANGE WORLD © 2026<br>ROYAL EDITION</footer>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendPasswordResetEmail,signOut,updateProfile } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore,doc,setDoc,getDoc,updateDoc,collection,addDoc,query,orderBy,limit,getDocs,serverTimestamp,runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getMessaging, getToken, onMessage, isSupported } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyANaKcjVORhhKjloeH3TtpbkQQC_3sMhoU",
+  authDomain: "cric-exchange-9e455.firebaseapp.com",
+  projectId: "cric-exchange-9e455",
+  storageBucket: "cric-exchange-9e455.firebasestorage.app",
+  messagingSenderId: "978172022782",
+  appId: "1:978172022782:web:0cbc28d95d0f2642713aaf"
+};
+const ADMIN_EMAIL = "hubhampandey.1998@gmail.com";
+const VAPID_PUBLIC_KEY = "BPeMx2c3ASNSk_-8Q0pvLhQnnH0xMyAbNFnttRezaxc1wiWF0UMYusxpSFPeANtDLEL59jPKHM3HLx-4aUWgWrc";
+const firebaseApp = initializeApp(firebaseConfig);
+const auth = getAuth(firebaseApp);
+const db = getFirestore(firebaseApp);
+const $ = id => document.getElementById(id);
+let currentUser = null;
+let userData = null;
+let signupMode = false;
+let matchesCache = [];
+
+function setText(id,value){const el=$(id);if(el)el.textContent=value}
+function showMessage(id,value){setText(id,value)}
+function isOwner(){return !!currentUser && (currentUser.email||"").toLowerCase()===ADMIN_EMAIL.toLowerCase()}
+function showAuth(){
+  $("auth").classList.remove("hidden");$("app").classList.add("hidden");$("navigation").classList.add("hidden");$("headerLogout").classList.add("hidden");
+}
+function showApp(){
+  $("auth").classList.add("hidden");$("app").classList.remove("hidden");$("navigation").classList.remove("hidden");$("headerLogout").classList.remove("hidden");
+  $("openAdmin").classList.toggle("hidden",!isOwner());
+}
+function goPage(page){
+  const target=$(page);
+  if(!target || !target.classList.contains("page"))return;
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  target.classList.add("active");
+  document.querySelectorAll("nav [data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+  if(page==="matches")loadMatches();
+  if(page==="news")loadNews();
+  if(page==="leaderboard")loadLeaderboard();
+  if(page==="wallet")loadTransactions();
+  if(page==="admin" && isOwner())loadAdminDashboard();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>goPage(b.dataset.page)));
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>goPage(b.dataset.go)));
+
+$("authToggle").addEventListener("click",()=>{
+  signupMode=!signupMode;
+  $("authName").classList.toggle("hidden",!signupMode);
+  $("authTitle").textContent=signupMode?"Create Account":"Login Account";
+  $("authSubmit").textContent=signupMode?"SIGN UP":"LOGIN";
+  $("authToggle").textContent=signupMode?"BACK TO LOGIN":"CREATE NEW ACCOUNT";
+  $("authPassword").autocomplete=signupMode?"new-password":"current-password";
+  showMessage("authMessage","");
+});
+$("authSubmit").addEventListener("click",async()=>{
+  const email=$("authEmail").value.trim().toLowerCase();
+  const password=$("authPassword").value;
+  const name=$("authName").value.trim();
+  if(!email||!password){showMessage("authMessage","Enter email and password.");return}
+  if(password.length<6){showMessage("authMessage","Password must be at least 6 characters.");return}
+  if(signupMode&&!name){showMessage("authMessage","Enter your full name.");return}
+  $("authSubmit").disabled=true;showMessage("authMessage","Please wait...");
+  try{
+    if(signupMode){
+      const result=await createUserWithEmailAndPassword(auth,email,password);
+      await updateProfile(result.user,{displayName:name});
+      await ensureUserDocument(result.user);
+    }else{
+      await signInWithEmailAndPassword(auth,email,password);
+    }
+  }catch(error){showMessage("authMessage",friendlyError(error))}
+  finally{$("authSubmit").disabled=false}
+});
+$("forgotPassword").addEventListener("click",async()=>{
+  const email=$("authEmail").value.trim();
+  if(!email){showMessage("authMessage","Enter your email first.");return}
+  try{await sendPasswordResetEmail(auth,email);showMessage("authMessage","Password reset email sent. Check your inbox.")}catch(error){showMessage("authMessage",friendlyError(error))}
+});
+function friendlyError(error){
+  const map={"auth/invalid-email":"Please enter a valid email address.","auth/user-not-found":"No account found with this email.","auth/wrong-password":"Incorrect password.","auth/invalid-credential":"Email or password is incorrect.","auth/email-already-in-use":"This email is already registered.","auth/weak-password":"Please use a stronger password.","auth/network-request-failed":"Network error. Check your internet connection.","permission-denied":"Permission denied. Check Firestore Security Rules."};
+  return map[error.code]||error.message||"Something went wrong.";
+}
+async function ensureUserDocument(user){
+  const ref=doc(db,"users",user.uid);
+  const profileRef=doc(db,"publicProfiles",user.uid);
+  await runTransaction(db,async transaction=>{
+    const snap=await transaction.get(ref);
+    const profileSnap=await transaction.get(profileRef);
+    const displayName=user.displayName||"Champion";
+    if(!snap.exists()){
+      transaction.set(ref,{name:displayName,email:user.email||"",coins:0,points:0,role:"user",createdAt:serverTimestamp()});
+    }else if(user.displayName && snap.data().name!==user.displayName){
+      transaction.update(ref,{name:user.displayName});
+    }
+    if(!profileSnap.exists()){
+      transaction.set(profileRef,{name:displayName,points:0,updatedAt:serverTimestamp()});
+    }else if(user.displayName && profileSnap.data().name!==user.displayName){
+      transaction.update(profileRef,{name:user.displayName,updatedAt:serverTimestamp()});
+    }
+  });
+  return (await getDoc(ref)).data();
+}
+async function loadUser(user){
+  currentUser=user;
+  userData=await ensureUserDocument(user);
+  setText("welcome","Welcome, "+(userData.name||"Champion"));
+  setText("homeCoins",Number(userData.coins)||0);
+  setText("walletCoins",Number(userData.coins)||0);
+  setText("homePoints",Number(userData.points)||0);
+  $("profileName").value=userData.name||"";
+  $("profileEmail").value=user.email||"";
+  showApp();
+  await loadMatches();
+  await loadTransactions();
+  await loadLatestNotice();
+}
+onAuthStateChanged(auth,async user=>{
+  if(!user){currentUser=null;userData=null;showAuth();return}
+  try{await loadUser(user)}catch(error){showAuth();showMessage("authMessage","Account loaded, but database access failed: "+friendlyError(error))}
+});
+async function loadMatches(){
+  const list=$("matchList");if(!list)return;
+  list.innerHTML='<p class="muted">Loading matches...</p>';
+  try{
+    const snap=await getDocs(query(collection(db,"matches"),limit(50)));
+    matchesCache=snap.docs.map(d=>({id:d.id,...d.data()}));
+    if(matchesCache.length===0){
+      matchesCache=[
+        {id:"demo-ind-aus",team1:"India",team2:"Australia",type:"Demo International",status:"upcoming",demo:true},
+        {id:"demo-eng-sa",team1:"England",team2:"South Africa",type:"Demo International",status:"upcoming",demo:true},
+        {id:"demo-mum-chn",team1:"Mumbai",team2:"Chennai",type:"Demo League",status:"upcoming",demo:true}
+      ];
+    }
+    setText("homeMatchCount",matchesCache.length);
+    list.innerHTML="";
+    for(const m of matchesCache){
+      const card=document.createElement("div");card.className="match";
+      const status=document.createElement("span");status.className="pill";status.textContent=(m.status||"upcoming").toUpperCase();
+      const title=document.createElement("h3");title.style.marginTop="10px";title.textContent=(m.team1||"Team 1")+" vs "+(m.team2||"Team 2");
+      const detail=document.createElement("p");detail.className="muted";detail.textContent=[m.type||"Cricket Match",m.matchDate?new Date(m.matchDate).toLocaleString():"",m.score||""].filter(Boolean).join(" • ");
+      card.append(status,title,detail);
+      if(!m.demo && m.status!=="completed"){
+        const prompt=document.createElement("p");prompt.className="muted";prompt.style.marginTop="10px";prompt.textContent="Choose your prediction (points only; no betting).";card.append(prompt);
+        const actions=document.createElement("div");actions.className="match-actions";
+        [m.team1,m.team2].forEach(team=>{
+          const b=document.createElement("button");b.className="btn btn2";b.textContent=team;b.addEventListener("click",()=>savePrediction(m,team));actions.append(b);
+        });card.append(actions);
+      }else if(m.demo){
+        const note=document.createElement("p");note.className="muted";note.style.marginTop="9px";note.textContent="Sample fixture only. Predictions are disabled for demo fixtures.";card.append(note);
+      }
+      list.append(card);
+    }
+  }catch(error){list.innerHTML="";const p=document.createElement("p");p.className="muted";p.textContent="Could not load matches: "+friendlyError(error);list.append(p);setText("homeMatchCount","—")}
+}
+async function savePrediction(match,choice){
+  if(!currentUser){alert("Please log in first.");return}
+  const predictionId=currentUser.uid+"_"+match.id;
+  try{
+    const predictionRef=doc(db,"predictions",predictionId);
+    await runTransaction(db,async transaction=>{
+      const existing=await transaction.get(predictionRef);
+      if(existing.exists())throw new Error("You have already submitted a prediction for this match.");
+      transaction.set(predictionRef,{uid:currentUser.uid,matchId:match.id,match:(match.team1||"")+" vs "+(match.team2||""),choice,createdAt:serverTimestamp()});
+    });
+    alert("Prediction saved. You can submit one prediction per match.");
+  }catch(error){alert("Prediction could not be saved: "+friendlyError(error))}
+}
+$("refreshMatches").addEventListener("click",loadMatches);
+async function loadLatestNotice(){
+  try{
+    const snap=await getDocs(query(collection(db,"notifications"),orderBy("createdAt","desc"),limit(1)));
+    if(!snap.empty){
+      const notice=snap.docs[0].data();
+      setText("noticeHomeText",notice.message||"");
+      $("noticeHome").classList.toggle("hidden",!notice.message);
+    }else{$("noticeHome").classList.add("hidden")}
+  }catch(error){console.warn("Notice feed unavailable:",error)}
+}
+async function loadNews(){
+  const list=$("newsList");list.innerHTML='<p class="muted">Loading news...</p>';
+  try{
+    const snap=await getDocs(query(collection(db,"news"),limit(30)));
+    list.innerHTML="";
+    if(snap.empty){list.innerHTML='<div class="card"><p class="muted">No news published yet. Check back later.</p></div>';return}
+    snap.forEach(d=>{
+      const n=d.data();const card=document.createElement("article");card.className="card";
+      const title=document.createElement("h3");title.textContent=n.title||"Cricket Update";
+      const body=document.createElement("p");body.className="muted";body.style.whiteSpace="pre-wrap";body.textContent=n.body||"";
+      const date=document.createElement("p");date.className="muted";date.style.marginTop="10px";date.textContent=n.createdAt?.toDate?n.createdAt.toDate().toLocaleString():"";
+      card.append(title,body,date);list.append(card);
+    });
+  }catch(error){list.innerHTML='<div class="card"><p class="muted">News unavailable: '+friendlyError(error)+'</p></div>'}
+}
+async function loadLeaderboard(){
+  const list=$("leaderList");list.textContent="Loading...";
+  try{
+    const snap=await getDocs(query(collection(db,"publicProfiles"),orderBy("points","desc"),limit(20)));
+    list.innerHTML="";
+    if(snap.empty){list.textContent="No players yet.";return}
+    let rank=1;
+    snap.forEach(d=>{
+      const data=d.data();const row=document.createElement("div");row.className="row";row.style.padding="11px 0";row.style.borderBottom="1px solid #333";
+      const name=document.createElement("span");name.textContent=rank+". "+(data.name||"Champion");
+      const pts=document.createElement("strong");pts.className="gold";pts.textContent=(Number(data.points)||0)+" pts";
+      row.append(name,pts);list.append(row);rank++;
+    });
+  }catch(error){list.textContent="Leaderboard unavailable: "+friendlyError(error)}
+}
+async function loadTransactions(){
+  const el=$("transactions");if(!currentUser)return;
+  el.innerHTML='<p class="muted">Loading transactions...</p>';
+  try{
+    const snap=await getDocs(query(collection(db,"users",currentUser.uid,"transactions"),limit(30)));
+    el.innerHTML="";
+    if(snap.empty){el.innerHTML='<p class="muted">No transactions yet.</p>';return}
+    snap.forEach(d=>{
+      const t=d.data();const row=document.createElement("div");row.style.padding="9px 0";row.style.borderBottom="1px solid #333";
+      const line=document.createElement("div");line.className="row";
+      const reason=document.createElement("span");reason.textContent=t.reason||"Wallet update";
+      const amount=document.createElement("strong");amount.className="gold";amount.textContent=(Number(t.delta)>0?"+":"")+(Number(t.delta)||0)+" coins";
+      line.append(reason,amount);const date=document.createElement("p");date.className="muted";date.textContent=t.createdAt?.toDate?t.createdAt.toDate().toLocaleString():"";
+      row.append(line,date);el.append(row);
+    });
+  }catch(error){el.innerHTML='<p class="muted">Transaction history unavailable: '+friendlyError(error)+'</p>'}
+}
+$("saveProfile").addEventListener("click",async()=>{
+  if(!currentUser)return;
+  const name=$("profileName").value.trim();if(!name){setText("profileMessage","Please enter your name.");return}
+  try{
+    await updateDoc(doc(db,"users",currentUser.uid),{name});
+    await setDoc(doc(db,"publicProfiles",currentUser.uid),{name,updatedAt:serverTimestamp()},{merge:true});
+    await updateProfile(currentUser,{displayName:name});
+    userData.name=name;setText("welcome","Welcome, "+name);setText("profileMessage","Profile updated successfully.");
+  }catch(error){setText("profileMessage",friendlyError(error))}
+});
+async function enablePushNotifications(){
+  if(!currentUser){setText("notificationMessage","Please log in first.");return}
+  try{
+    if(!(await isSupported())){setText("notificationMessage","This browser does not support web push notifications.");return}
+    const permission=await Notification.requestPermission();
+    if(permission!=="granted"){setText("notificationMessage","Notification permission was not granted.");return}
+    const registration=await navigator.serviceWorker.register("/firebase-messaging-sw.js");
+    const messaging=getMessaging(firebaseApp);
+    const token=await getToken(messaging,{vapidKey:VAPID_PUBLIC_KEY,serviceWorkerRegistration:registration});
+    if(!token)throw new Error("FCM token was not returned. Check Firebase Cloud Messaging setup.");
+    await setDoc(doc(db,"users",currentUser.uid,"fcmTokens",token),{token,createdAt:serverTimestamp(),platform:"web"},{merge:true});
+    setText("notificationMessage","App notifications enabled on this device.");
+    onMessage(messaging,payload=>{
+      const title=payload.notification?.title||"CRIC EXCHANGE WORLD";
+      const body=payload.notification?.body||"You have a new update.";
+      setText("notificationMessage",title+": "+body);
+    });
+  }catch(error){setText("notificationMessage","Could not enable notifications: "+friendlyError(error))}
+}
+$("enableNotifications").addEventListener("click",enablePushNotifications);
+async function logout(){try{await signOut(auth)}catch(error){alert(friendlyError(error))}}
+$("profileLogout").addEventListener("click",logout);$("headerLogout").addEventListener("click",logout);
+document.querySelectorAll(".buyBtn").forEach(b=>b.addEventListener("click",()=>alert("Purchases are disabled. A compliant payment setup and platform approval are required.")));
+$("refreshScores").addEventListener("click",()=>alert("No live cricket API is configured yet. Add a licensed provider API to enable live scores."));
+$("openAdmin").addEventListener("click",()=>{
+  if(!isOwner()){alert("Owner access only.");return}
+  goPage("admin");
+});
+function adminMessage(t){setText("adminMessage",t)}
+async function loadAdminDashboard(){
+  if(!isOwner())return;
+  adminMessage("Loading owner dashboard...");
+  try{
+    const [users,matches]=await Promise.all([getDocs(query(collection(db,"users"),limit(100))),getDocs(query(collection(db,"matches"),limit(100)))]);
+    setText("adminUserCount",users.size);setText("adminMatchCount",matches.size);
+    const holder=$("adminUsers");holder.innerHTML="";
+    if(users.empty){holder.textContent="No registered users found."}
+    users.forEach(d=>{
+      const u=d.data();const row=document.createElement("div");row.className="item";
+      const name=document.createElement("strong");name.textContent=u.name||"Champion";
+      const email=document.createElement("p");email.className="muted";email.textContent=u.email||"";
+      const uid=document.createElement("p");uid.className="muted";uid.textContent="UID: "+d.id;
+      const coins=document.createElement("p");coins.className="gold";coins.textContent="Virtual coins: "+(Number(u.coins)||0);
+      row.append(name,email,uid,coins);holder.append(row);
+    });
+    adminMessage("Dashboard updated.");
+  }catch(error){adminMessage("Dashboard error: "+friendlyError(error))}
+}
+$("adminRefresh").addEventListener("click",loadAdminDashboard);
+$("adminAddMatch").addEventListener("click",async()=>{
+  if(!isOwner())return;
+  const team1=$("adminTeam1").value.trim(),team2=$("adminTeam2").value.trim();
+  if(!team1||!team2){adminMessage("Enter both team names.");return}
+  try{
+    await addDoc(collection(db,"matches"),{team1,team2,type:$("adminMatchType").value.trim()||"Cricket Match",matchDate:$("adminMatchDate").value||"",status:$("adminMatchStatus").value,score:$("adminMatchScore").value.trim(),createdAt:serverTimestamp(),createdBy:currentUser.uid});
+    $("adminTeam1").value="";$("adminTeam2").value="";$("adminMatchType").value="";$("adminMatchDate").value="";$("adminMatchScore").value="";
+    adminMessage("Match published successfully.");await loadAdminDashboard();await loadMatches();
+  }catch(error){adminMessage("Could not publish match: "+friendlyError(error))}
+});
+$("adminAddNews").addEventListener("click",async()=>{
+  if(!isOwner())return;
+  const title=$("adminNewsTitle").value.trim(),body=$("adminNewsBody").value.trim();
+  if(!title||!body){adminMessage("Enter a headline and news content.");return}
+  try{
+    await addDoc(collection(db,"news"),{title,body,createdAt:serverTimestamp(),createdBy:currentUser.uid});
+    $("adminNewsTitle").value="";$("adminNewsBody").value="";adminMessage("News published successfully.");
+  }catch(error){adminMessage("Could not publish news: "+friendlyError(error))}
+});
+$("adminAddNotice").addEventListener("click",async()=>{
+  if(!isOwner())return;
+  const message=$("adminNotice").value.trim();if(!message){adminMessage("Enter a notice first.");return}
+  try{
+    await addDoc(collection(db,"notifications"),{message,createdAt:serverTimestamp(),createdBy:currentUser.uid});
+    $("adminNotice").value="";adminMessage("Notice published successfully.");setText("noticeHomeText",message);$("noticeHome").classList.remove("hidden");
+  }catch(error){adminMessage("Could not publish notice: "+friendlyError(error))}
+});
+$("adminAdjustCoins").addEventListener("click",async()=>{
+  if(!isOwner())return;
+  const uid=$("adminUserId").value.trim(),delta=Number($("adminCoinDelta").value),reason=$("adminCoinReason").value.trim();
+  if(!uid||!Number.isSafeInteger(delta)||delta===0||!reason){adminMessage("Enter a valid UID, non-zero whole coin change and reason.");return}
+  try{
+    await runTransaction(db,async transaction=>{
+      const userRef=doc(db,"users",uid);const userSnap=await transaction.get(userRef);
+      if(!userSnap.exists())throw new Error("User UID not found.");
+      const current=Number(userSnap.data().coins)||0;const next=current+delta;
+      if(next<0)throw new Error("Coin balance cannot be negative.");
+      transaction.update(userRef,{coins:next});
+      const logRef=doc(collection(db,"users",uid,"transactions"));
+      transaction.set(logRef,{delta,reason,createdAt:serverTimestamp(),adminUid:currentUser.uid});
+    });
+    $("adminUserId").value="";$("adminCoinDelta").value="";$("adminCoinReason").value="";
+    adminMessage("Virtual coin balance adjusted and logged.");await loadAdminDashboard();
+  }catch(error){adminMessage("Coin adjustment failed: "+friendlyError(error))}
+});
+</script>
+</body>
+</html>

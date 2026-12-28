@@ -1,0 +1,97 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isOwner() {
+      return signedIn() && request.auth.token.email == "hubhampandey.1998@gmail.com";
+    }
+    function owns(userId) { return signedIn() && request.auth.uid == userId; }
+
+    match /users/{userId} {
+      allow create: if owns(userId)
+        && request.resource.data.keys().hasOnly(['name','email','coins','points','role','createdAt'])
+        && request.resource.data.name is string
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.coins == 0
+        && request.resource.data.points == 0
+        && request.resource.data.role == 'user';
+      allow get: if owns(userId) || isOwner();
+      allow list: if isOwner();
+      allow update: if (owns(userId)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name'])
+          && request.resource.data.name is string
+          && request.resource.data.name.size() > 0
+          && request.resource.data.name.size() <= 60)
+        || (isOwner()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['coins'])
+          && request.resource.data.coins is int
+          && request.resource.data.coins >= 0);
+      allow delete: if isOwner();
+
+      match /transactions/{transactionId} {
+        allow read: if owns(userId) || isOwner();
+        allow create: if isOwner()
+          && request.resource.data.keys().hasOnly(['delta','reason','createdAt','adminUid'])
+          && request.resource.data.delta is int
+          && request.resource.data.delta != 0
+          && request.resource.data.reason is string
+          && request.resource.data.reason.size() > 0
+          && request.resource.data.adminUid == request.auth.uid;
+        allow update, delete: if false;
+      }
+
+      match /fcmTokens/{tokenId} {
+        allow read: if owns(userId) || isOwner();
+        allow create, update: if owns(userId)
+          && request.resource.data.keys().hasOnly(['token','createdAt','platform'])
+          && request.resource.data.token == tokenId
+          && request.resource.data.platform == 'web';
+        allow delete: if owns(userId) || isOwner();
+      }
+    }
+
+    match /publicProfiles/{userId} {
+      allow read: if signedIn();
+      allow create: if owns(userId)
+        && request.resource.data.keys().hasOnly(['name','points','updatedAt'])
+        && request.resource.data.name is string
+        && request.resource.data.points == 0;
+      allow update: if (owns(userId)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','updatedAt'])
+          && request.resource.data.name is string
+          && request.resource.data.name.size() > 0
+          && request.resource.data.name.size() <= 60)
+        || (isOwner()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['points','name','updatedAt'])
+          && request.resource.data.points is int
+          && request.resource.data.points >= 0);
+      allow delete: if isOwner();
+    }
+
+    match /matches/{matchId} {
+      allow read: if signedIn();
+      allow create, update, delete: if isOwner();
+    }
+    match /news/{newsId} {
+      allow read: if signedIn();
+      allow create, update, delete: if isOwner();
+    }
+    match /notifications/{noticeId} {
+      allow read: if signedIn();
+      allow create, update, delete: if isOwner();
+    }
+    match /predictions/{predictionId} {
+      allow read: if isOwner() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['uid','matchId','match','choice','createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.matchId is string
+        && request.resource.data.match is string
+        && request.resource.data.choice is string
+        && exists(/databases/$(database)/documents/matches/$(request.resource.data.matchId))
+        && !exists(/databases/$(database)/documents/predictions/$(predictionId));
+      allow update, delete: if false;
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}
